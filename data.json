@@ -1,0 +1,71 @@
+[
+  {
+    "code": "15-1252.00",
+    "title": "Software Developers",
+    "description": "Research, design, and develop computer and network software or specialized utility programs. Analyze user needs and develop software solutions, applying principles and techniques of computer science, engineering, and mathematical analysis.",
+    "keyword": "software developer",
+    "skills": [
+      {"name": "Programming", "category": "Technical", "level": 75, "importance": 87},
+      {"name": "Critical Thinking", "category": "Cognitive", "level": 68, "importance": 82},
+      {"name": "Active Learning", "category": "Cognitive", "level": 62, "importance": 79}
+    ],
+    "abilities": [
+      {"name": "Deductive Reasoning", "category": "Cognitive Abilities", "level": 63, "importance": 80},
+      {"name": "Information Ordering", "category": "Cognitive Abilities", "level": 58, "importance": 75}
+    ],
+    "education": [
+      {"category": "Education", "requirement": "Bachelor's degree", "pct": 54},
+      {"category": "Education", "requirement": "Some college, no degree", "pct": 18},
+      {"category": "Training", "requirement": "Several years of work-related skill", "pct": 46}
+    ],
+    "wages": [
+      {"area": "National", "period": "Annual", "median": 124200, "pct10": 70140, "pct25": 95640, "pct75": 155490, "pct90": 187200}
+    ]
+  },
+  {
+    "code": "29-1141.00",
+    "title": "Registered Nurses",
+    "description": "Assess patient health problems and needs, develop and implement nursing care plans, and maintain medical records. Administer nursing care to ill, injured, convalescent, or disabled patients.",
+    "keyword": "registered nurse",
+    "skills": [
+      {"name": "Social Perceptiveness", "category": "Social", "level": 70, "importance": 88},
+      {"name": "Active Listening", "category": "Social", "level": 65, "importance": 85},
+      {"name": "Critical Thinking", "category": "Cognitive", "level": 64, "importance": 83}
+    ],
+    "abilities": [
+      {"name": "Oral Expression", "category": "Verbal Abilities", "level": 66, "importance": 84},
+      {"name": "Problem Sensitivity", "category": "Cognitive Abilities", "level": 64, "importance": 82}
+    ],
+    "education": [
+      {"category": "Education", "requirement": "Associate's degree", "pct": 38},
+      {"category": "Education", "requirement": "Bachelor's degree", "pct": 47},
+      {"category": "Training", "requirement": "Internship/residency", "pct": 52}
+    ],
+    "wages": [
+      {"area": "National", "period": "Annual", "median": 81220, "pct10": 59450, "pct25": 68580, "pct75": 96990, "pct90": 116170}
+    ]
+  },
+  {
+    "code": "15-2051.00",
+    "title": "Data Scientists",
+    "description": "Develop and implement a set of techniques or analytics applications to transform raw data into meaningful information using data-oriented programming languages and visualization software.",
+    "keyword": "data analyst",
+    "skills": [
+      {"name": "Mathematics", "category": "Technical", "level": 72, "importance": 85},
+      {"name": "Programming", "category": "Technical", "level": 68, "importance": 83},
+      {"name": "Critical Thinking", "category": "Cognitive", "level": 70, "importance": 86}
+    ],
+    "abilities": [
+      {"name": "Mathematical Reasoning", "category": "Quantitative Abilities", "level": 72, "importance": 86},
+      {"name": "Deductive Reasoning", "category": "Cognitive Abilities", "level": 68, "importance": 82}
+    ],
+    "education": [
+      {"category": "Education", "requirement": "Master's degree", "pct": 43},
+      {"category": "Education", "requirement": "Bachelor's degree", "pct": 38},
+      {"category": "Training", "requirement": "Several years of work-related skill", "pct": 41}
+    ],
+    "wages": [
+      {"area": "National", "period": "Annual", "median": 108020, "pct10": 59430, "pct25": 79680, "pct75": 139320, "pct90": 167040}
+    ]
+  }
+]

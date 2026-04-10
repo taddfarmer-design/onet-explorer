@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>O*NET Occupational Data Explorer</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f7fb;
+      color: #222;
+    }
+
+    header {
+      background: #1F4E79;
+      color: white;
+      padding: 24px 32px;
+    }
+    header h1 { font-size: 1.6rem; margin-bottom: 4px; }
+    header p  { font-size: 0.9rem; opacity: 0.8; }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 20px 32px;
+      background: white;
+      border-bottom: 1px solid #dce3ed;
+      align-items: center;
+    }
+    .controls input {
+      flex: 1;
+      min-width: 220px;
+      padding: 9px 14px;
+      border: 1px solid #c0cfe0;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .controls input:focus { border-color: #1F4E79; box-shadow: 0 0 0 2px #d6e4f0; }
+    .controls select {
+      padding: 9px 12px;
+      border: 1px solid #c0cfe0;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      background: white;
+      cursor: pointer;
+    }
+    .result-count { font-size: 0.85rem; color: #666; margin-left: auto; }
+
+    main { padding: 24px 32px; }
+
+    #loading {
+      text-align: center;
+      padding: 60px;
+      color: #666;
+      font-size: 1rem;
+    }
+
+    #no-results {
+      display: none;
+      text-align: center;
+      padding: 60px;
+      color: #888;
+    }
+
+    .occ-card {
+      background: white;
+      border-radius: 8px;
+      border: 1px solid #dce3ed;
+      margin-bottom: 16px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+
+    .occ-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 20px;
+      cursor: pointer;
+      user-select: none;
+      background: white;
+      transition: background 0.15s;
+    }
+    .occ-header:hover { background: #f0f5fb; }
+
+    .occ-code {
+      background: #1F4E79;
+      color: white;
+      font-size: 0.78rem;
+      font-weight: bold;
+      padding: 4px 9px;
+      border-radius: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .occ-title { font-size: 1rem; font-weight: bold; flex: 1; }
+
+    .keyword-tag {
+      font-size: 0.75rem;
+      color: #1F4E79;
+      background: #d6e4f0;
+      padding: 3px 8px;
+      border-radius: 12px;
+      white-space: nowrap;
+    }
+
+    .chevron {
+      font-size: 0.9rem;
+      color: #888;
+      transition: transform 0.2s;
+      flex-shrink: 0;
+    }
+    .occ-card.open .chevron { transform: rotate(90deg); }
+
+    .occ-body {
+      display: none;
+      padding: 0 20px 20px;
+      border-top: 1px solid #eef1f6;
+    }
+    .occ-card.open .occ-body { display: block; }
+
+    .occ-desc {
+      font-size: 0.9rem;
+      color: #444;
+      line-height: 1.6;
+      padding: 14px 0 18px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      border-bottom: 2px solid #dce3ed;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      padding: 8px 16px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      color: #666;
+      background: none;
+      border: none;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      border-radius: 4px 4px 0 0;
+      transition: color 0.15s;
+    }
+    .tab-btn:hover { color: #1F4E79; background: #f0f5fb; }
+    .tab-btn.active { color: #1F4E79; border-bottom-color: #1F4E79; background: #f0f5fb; }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+    }
+    thead th {
+      background: #1F4E79;
+      color: white;
+      padding: 9px 12px;
+      text-align: left;
+      font-weight: bold;
+    }
+    tbody tr:nth-child(even) { background: #f0f5fb; }
+    tbody td {
+      padding: 8px 12px;
+      border-bottom: 1px solid #eef1f6;
+      vertical-align: top;
+    }
+
+    .empty-tab {
+      color: #aaa;
+      font-size: 0.87rem;
+      padding: 14px 0;
+      font-style: italic;
+    }
+
+    footer {
+      text-align: center;
+      padding: 28px;
+      font-size: 0.82rem;
+      color: #aaa;
+    }
+
+    @media (max-width: 600px) {
+      header, .controls, main { padding-left: 16px; padding-right: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>O*NET Occupational Data Explorer</h1>
+  <p>Search and browse occupational data including skills, abilities, education requirements, and wages.</p>
+</header>
+
+<div class="controls">
+  <input type="text" id="search" placeholder="Search by occupation title or SOC code…" oninput="filterCards()" />
+  <select id="keyword-filter" onchange="filterCards()">
+    <option value="">All keywords</option>
+  </select>
+  <span class="result-count" id="result-count"></span>
+</div>
+
+<main>
+  <div id="loading">Loading occupational data…</div>
+  <div id="no-results">No occupations match your search.</div>
+  <div id="cards"></div>
+</main>
+
+<footer>Data sourced from O*NET Web Services &mdash; U.S. Department of Labor</footer>
+
+<script>
+let allOccupations = [];
+
+function fmt(val) {
+  if (val === null || val === undefined || val === "") return "—";
+  return val;
+}
+
+function fmtWage(val) {
+  if (val === null || val === undefined || val === "") return "—";
+  const n = parseFloat(val);
+  if (isNaN(n)) return val;
+  return "$" + n.toLocaleString();
+}
+
+function buildSkillsTable(items, label) {
+  if (!items || items.length === 0) return `<p class="empty-tab">No ${label} data available.</p>`;
+  return `<table>
+    <thead><tr><th>${label}</th><th>Category</th><th>Level</th><th>Importance</th></tr></thead>
+    <tbody>${items.map(s => `<tr>
+      <td>${fmt(s.name)}</td>
+      <td>${fmt(s.category)}</td>
+      <td>${fmt(s.level)}</td>
+      <td>${fmt(s.importance)}</td>
+    </tr>`).join("")}</tbody>
+  </table>`;
+}
+
+function buildEduTable(items) {
+  if (!items || items.length === 0) return `<p class="empty-tab">No education data available.</p>`;
+  return `<table>
+    <thead><tr><th>Category</th><th>Requirement / Level</th><th>% of Workers</th></tr></thead>
+    <tbody>${items.map(e => `<tr>
+      <td>${fmt(e.category)}</td>
+      <td>${fmt(e.requirement)}</td>
+      <td>${fmt(e.pct)}</td>
+    </tr>`).join("")}</tbody>
+  </table>`;
+}
+
+function buildWagesTable(items) {
+  if (!items || items.length === 0) return `<p class="empty-tab">No wage data available.</p>`;
+  return `<table>
+    <thead><tr><th>Area</th><th>Period</th><th>Median</th><th>10th %</th><th>25th %</th><th>75th %</th><th>90th %</th></tr></thead>
+    <tbody>${items.map(w => `<tr>
+      <td>${fmt(w.area)}</td>
+      <td>${fmt(w.period)}</td>
+      <td>${fmtWage(w.median)}</td>
+      <td>${fmtWage(w.pct10)}</td>
+      <td>${fmtWage(w.pct25)}</td>
+      <td>${fmtWage(w.pct75)}</td>
+      <td>${fmtWage(w.pct90)}</td>
+    </tr>`).join("")}</tbody>
+  </table>`;
+}
+
+function createCard(occ, index) {
+  const id = `occ-${index}`;
+  return `
+  <div class="occ-card" id="${id}" data-title="${occ.title.toLowerCase()}" data-code="${occ.code.toLowerCase()}" data-keyword="${(occ.keyword || "").toLowerCase()}">
+    <div class="occ-header" onclick="toggleCard('${id}')">
+      <span class="occ-code">${occ.code}</span>
+      <span class="occ-title">${occ.title}</span>
+      ${occ.keyword ? `<span class="keyword-tag">${occ.keyword}</span>` : ""}
+      <span class="chevron">▶</span>
+    </div>
+    <div class="occ-body">
+      <p class="occ-desc">${occ.description || "No description available."}</p>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab(event, '${id}', 'skills')">Skills</button>
+        <button class="tab-btn" onclick="switchTab(event, '${id}', 'abilities')">Abilities</button>
+        <button class="tab-btn" onclick="switchTab(event, '${id}', 'education')">Education & Training</button>
+        <button class="tab-btn" onclick="switchTab(event, '${id}', 'wages')">Wages</button>
+      </div>
+      <div class="tab-panel active" id="${id}-skills">${buildSkillsTable(occ.skills, "Skill")}</div>
+      <div class="tab-panel" id="${id}-abilities">${buildSkillsTable(occ.abilities, "Ability")}</div>
+      <div class="tab-panel" id="${id}-education">${buildEduTable(occ.education)}</div>
+      <div class="tab-panel" id="${id}-wages">${buildWagesTable(occ.wages)}</div>
+    </div>
+  </div>`;
+}
+
+function toggleCard(id) {
+  document.getElementById(id).classList.toggle("open");
+}
+
+function switchTab(event, cardId, tabName) {
+  const card = document.getElementById(cardId);
+  card.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  card.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+  event.target.classList.add("active");
+  document.getElementById(`${cardId}-${tabName}`).classList.add("active");
+}
+
+function filterCards() {
+  const query   = document.getElementById("search").value.toLowerCase().trim();
+  const keyword = document.getElementById("keyword-filter").value.toLowerCase();
+  const cards   = document.querySelectorAll(".occ-card");
+  let visible   = 0;
+
+  cards.forEach(card => {
+    const matchSearch  = !query   || card.dataset.title.includes(query) || card.dataset.code.includes(query);
+    const matchKeyword = !keyword || card.dataset.keyword === keyword;
+    const show = matchSearch && matchKeyword;
+    card.style.display = show ? "" : "none";
+    if (show) visible++;
+  });
+
+  document.getElementById("result-count").textContent = `${visible} occupation${visible !== 1 ? "s" : ""}`;
+  document.getElementById("no-results").style.display = visible === 0 ? "block" : "none";
+}
+
+async function loadData() {
+  try {
+    const res  = await fetch("data.json");
+    if (!res.ok) throw new Error("data.json not found");
+    allOccupations = await res.json();
+  } catch (e) {
+    document.getElementById("loading").innerHTML =
+      `<strong>Could not load data.json.</strong><br>
+       Make sure <code>data.json</code> is in the same folder as <code>index.html</code>.<br>
+       Run <code>onet_data_puller.py</code> first to generate it.`;
+    return;
+  }
+
+  document.getElementById("loading").style.display = "none";
+
+  // Populate keyword filter
+  const keywords = [...new Set(allOccupations.map(o => o.keyword).filter(Boolean))];
+  const sel = document.getElementById("keyword-filter");
+  keywords.forEach(kw => {
+    const opt = document.createElement("option");
+    opt.value = kw.toLowerCase();
+    opt.textContent = kw;
+    sel.appendChild(opt);
+  });
+
+  // Render cards
+  const container = document.getElementById("cards");
+  container.innerHTML = allOccupations.map((occ, i) => createCard(occ, i)).join("");
+  document.getElementById("result-count").textContent =
+    `${allOccupations.length} occupation${allOccupations.length !== 1 ? "s" : ""}`;
+}
+
+loadData();
+</script>
+</body>
+</html>
